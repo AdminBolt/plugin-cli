@@ -168,6 +168,22 @@ final class ValidateCommand extends Command
             $warnings[] = 'No composer.json, so the SDK will not be installed on the target server.';
         }
 
+        // Declared, structurally valid, and still not there: the manifest
+        // passed validation because a path can be checked without the
+        // filesystem, but the CLI is standing in the plugin and can look.
+        foreach ((array) $manifest->get('screenshots', []) as $screenshot) {
+            $path = is_string($screenshot) ? $screenshot : (is_array($screenshot) ? ($screenshot['path'] ?? null) : null);
+            $dark = is_array($screenshot) ? ($screenshot['dark'] ?? null) : null;
+
+            if (is_string($path) && !is_file($directory . '/' . $path)) {
+                $warnings[] = sprintf('Screenshot "%s" does not exist.', $path);
+            }
+
+            if (is_string($dark) && !is_file($directory . '/' . $dark)) {
+                $warnings[] = sprintf('Screenshot "%s" (its dark counterpart) does not exist.', $dark);
+            }
+        }
+
         // A plugin that is told about things but has no way to act is usually
         // a forgotten scope, and one with no scopes at all cannot reach the
         // panel at all.
