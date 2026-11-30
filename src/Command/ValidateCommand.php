@@ -125,9 +125,10 @@ final class ValidateCommand extends Command
                 $steps = $command['steps'] ?? [['program' => $command['program'] ?? '?', 'args' => $command['args'] ?? []]];
 
                 $output->bullet(sprintf(
-                    '%s%s',
+                    '%s%s%s',
                     (string) ($command['name'] ?? '?'),
-                    ($command['async'] ?? false) ? '  (in the background)' : ''
+                    ($command['async'] ?? false) ? '  (in the background)' : '',
+                    is_array($command['stdin'] ?? null) ? '  (reads a JSON document on stdin)' : ''
                 ));
 
                 foreach ($steps as $step) {
@@ -137,6 +138,23 @@ final class ValidateCommand extends Command
                         implode(' ', array_map('strval', (array) ($step['args'] ?? [])))
                     ));
                 }
+            }
+        }
+
+        $programs = (array) $manifest->get('programs', []);
+
+        if ($programs !== []) {
+            // Code of the plugin's own that runs in every account using it.
+            // The administrator approves each by its hash, so the hash
+            // printed here is the one they will be asked about.
+            $output->heading('Programs it ships, run in accounts');
+
+            foreach ($programs as $name => $program) {
+                $path = is_array($program) ? (string) ($program['path'] ?? '?') : '?';
+                $file = $directory . '/' . $path;
+
+                $output->bullet(sprintf('%s: %s', (string) $name, $path));
+                $output->line('      sha256 ' . (is_file($file) && !is_link($file) ? hash_file('sha256', $file) : '(no such file)'));
             }
         }
 
@@ -162,6 +180,14 @@ final class ValidateCommand extends Command
 
         if (!is_file($directory . '/' . $manifest->entrypoint())) {
             $warnings[] = sprintf('The entrypoint "%s" does not exist. The panel cannot serve this plugin.', $manifest->entrypoint());
+        }
+
+        foreach ((array) $manifest->get('programs', []) as $name => $program) {
+            $path = is_array($program) ? ($program['path'] ?? null) : null;
+
+            if (is_string($path) && (is_link($directory . '/' . $path) || !is_file($directory . '/' . $path))) {
+                $warnings[] = sprintf('Program "%s" is "%s", which is not a file in the plugin. The panel cannot approve it, and no command that runs it will.', (string) $name, $path);
+            }
         }
 
         if (!is_file($directory . '/composer.json')) {
