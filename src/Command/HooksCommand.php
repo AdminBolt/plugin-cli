@@ -65,6 +65,17 @@ final class HooksCommand extends Command
             $output->bullet($hook);
         }
 
+        // The panel's clock, in SDKs that have it.
+        if (method_exists(Hook::class, 'schedules')) {
+            $output->heading('The clock');
+            $output->dim('  For background work. Never retried, and they name no account.');
+            $output->line();
+
+            foreach (Hook::schedules() as $hook) {
+                $output->bullet($hook);
+            }
+        }
+
         $output->line();
         $output->dim('  Payloads: https://github.com/AdminBolt/plugin-sdk/blob/main/docs/hooks.md');
 
