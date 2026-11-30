@@ -11,6 +11,7 @@ use AdminBolt\PluginCli\Command\HookCommand;
 use AdminBolt\PluginCli\Command\HooksCommand;
 use AdminBolt\PluginCli\Command\NewCommand;
 use AdminBolt\PluginCli\Command\PageCommand;
+use AdminBolt\PluginCli\Command\PanelCommand;
 use AdminBolt\PluginCli\Command\PackageCommand;
 use AdminBolt\PluginCli\Command\ValidateCommand;
 use AdminBolt\PluginCli\Console\Input;
@@ -29,6 +30,7 @@ final class Application
         PageCommand::class,
         HealthCommand::class,
         PackageCommand::class,
+        PanelCommand::class,
     ];
 
     public function __construct(private readonly Output $output = new Output())
@@ -97,6 +99,7 @@ final class Application
         $this->output->line('  bolt-plugin page zones --account=acme');
         $this->output->line('  bolt-plugin health --url=http://127.0.0.1:8731');
         $this->output->line('  bolt-plugin package');
+        $this->output->line('  bolt-plugin panel up --email=you@example.com');
         $this->output->line();
         $this->output->dim('  Docs: https://github.com/AdminBolt/plugin-sdk/tree/main/docs');
 

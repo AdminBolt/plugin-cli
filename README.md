@@ -153,6 +153,61 @@ author's panel API secret.
 Run `composer install --no-dev` first if the target server cannot run
 composer.
 
+## A test panel
+
+```bash
+bolt-plugin panel up --email=you@example.com
+```
+
+Runs a whole AdminBolt server on your machine, in Docker, and puts your
+plugin in it. No server to rent or set up: one container plays the server,
+AlmaLinux 9 with systemd, and the first start installs AdminBolt with the
+same public installer administrators use, so you test against the panel they
+run. The email gets you a trial license; the license server sends a link that
+extends it.
+
+The first start builds the image and installs the panel, which takes a
+while. After that `up` takes seconds, and prints a one-time sign-in link:
+
+```
+Admin panel
+  https://localhost:8443/sso/...
+```
+
+Your plugin is copied into `/usr/local/bolt/plugins/<id>` on that server,
+without `.git`, `var/`, `runtime.json`, `.env` or `build/`. Open **Plugins** in
+the admin panel to review what it asks for and install it, exactly as an
+administrator would. Copied rather than mounted, so the panel owns and runs
+it as on a real server and never touches your files.
+
+| Command | What it does |
+| --- | --- |
+| `panel up` | Create the panel if needed, start it, copy the plugin in, print a sign-in link |
+| `panel sync` | Copy the plugin in again after a change. What the panel wrote there (its `runtime.json`, the plugin's `var/`) is kept |
+| `panel login` | A new sign-in link |
+| `panel logs` | Follow the plugin's own log on the server |
+| `panel shell` | A root shell on the server |
+| `panel status` | Whether the panel exists, runs and is installed |
+| `panel stop` | Stop it; `up` starts it again as it was |
+| `panel destroy` | Delete it and everything in it |
+
+| Option | Default |
+| --- | --- |
+| `--email` | needed on the first `up` only |
+| `--port` | `8443`, published on 127.0.0.1 only |
+| `--source` | the stable packages; `staging` or `testing` for a panel that is not released yet |
+| `--path` | the working directory |
+
+You need Docker Desktop, or another Docker engine, and about 4 GB of memory
+for it. AdminBolt's packages are built for x86_64: on Apple Silicon, turn on
+"Use Rosetta for x86_64/amd64 emulation" in Docker Desktop. The container
+runs privileged, because systemd needs that to run as PID 1; it is a test
+server, so do not expose it beyond your machine.
+
+After a change to the plugin's code, `panel sync` is enough. After a change to
+`plugin.json`, sync and open **Plugins** again: anything new the plugin asks
+for waits there for your approval, as it would for an administrator.
+
 ## Exit codes
 
 `0` when the command did what was asked. A rejected hook is a `0`: the plugin
