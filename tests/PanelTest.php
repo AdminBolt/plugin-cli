@@ -46,7 +46,7 @@ final class PanelTest extends TestCase
         exec('rm -rf ' . escapeshellarg($this->directory));
     }
 
-    private function run(FakeDocker $docker, array $argv): int
+    private function panel(FakeDocker $docker, array $argv): int
     {
         return (new PanelCommand($docker))->run(
             new Input([...$argv, '--path', $this->directory], PanelCommand::valueOptions()),
@@ -65,7 +65,7 @@ final class PanelTest extends TestCase
     {
         $docker = new FakeDocker(engine: false);
 
-        $this->assertSame(1, $this->run($docker, ['up']));
+        $this->assertSame(1, $this->panel($docker, ['up']));
         $this->assertStringContainsString('Docker is not running', $this->printed());
     }
 
@@ -73,7 +73,7 @@ final class PanelTest extends TestCase
     {
         $docker = new FakeDocker();
 
-        $this->assertSame(1, $this->run($docker, ['up']));
+        $this->assertSame(1, $this->panel($docker, ['up']));
         $this->assertStringContainsString('--email=you@example.com', $this->printed());
         $this->assertNull($docker->streamed('install.sh'));
     }
@@ -82,7 +82,7 @@ final class PanelTest extends TestCase
     {
         $docker = new FakeDocker();
 
-        $this->assertSame(0, $this->run($docker, ['up', '--email=dev@example.test', '--port=9443']));
+        $this->assertSame(0, $this->panel($docker, ['up', '--email=dev@example.test', '--port=9443']));
 
         // The image, for x86_64: the panel's packages exist only for it.
         $this->assertNotNull($docker->streamed('build'));
@@ -117,23 +117,23 @@ final class PanelTest extends TestCase
         file_put_contents($this->directory . '/plugin.json', json_encode(['id' => 'Not Valid']));
         $docker = new FakeDocker(installed: true, state: 'running');
 
-        $this->assertSame(1, $this->run($docker, ['sync']));
+        $this->assertSame(1, $this->panel($docker, ['sync']));
         $this->assertNull($docker->piped);
         $this->assertStringContainsString('Not copying an invalid plugin', $this->printed());
     }
 
     public function test_sync_and_login_need_a_running_panel(): void
     {
-        $this->assertSame(1, $this->run(new FakeDocker(), ['sync']));
+        $this->assertSame(1, $this->panel(new FakeDocker(), ['sync']));
         $this->assertStringContainsString('`bolt-plugin panel up` starts it', $this->printed());
     }
 
     public function test_status_and_unknown_commands(): void
     {
-        $this->assertSame(0, $this->run(new FakeDocker(), ['status']));
+        $this->assertSame(0, $this->panel(new FakeDocker(), ['status']));
         $this->assertStringContainsString('No panel yet', $this->printed());
 
-        $this->assertSame(1, $this->run(new FakeDocker(), ['launch']));
+        $this->assertSame(1, $this->panel(new FakeDocker(), ['launch']));
         $this->assertStringContainsString('bolt-plugin panel destroy', $this->printed());
     }
 }
