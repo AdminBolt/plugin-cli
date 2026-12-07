@@ -33,6 +33,10 @@ BOLT_PLUGIN_DIR="$PWD" php -S 127.0.0.1:8731 -t public public/index.php
 bolt-plugin hook domain.creating --payload='{"domain":"example.invalid"}'
 ```
 
+The `domain.creating` hook is declared with `"on_failure": "closed"`: while
+the plugin is down or too slow, the panel creates no domain. That is what a
+policy needs. Switch it to `"open"` only for a hook whose answer is a nicety.
+
 ## Check and ship
 
 ```bash
