@@ -56,6 +56,10 @@ final class ScaffoldTest extends TestCase
         self::assertSame([], Manifest::validate($manifest));
         self::assertSame('wave-dns', $manifest['id']);
         self::assertSame('Wave Dns', $manifest['name']);
+
+        // A policy hook that lets everything through while the plugin is
+        // down is copied into every plugin made from this.
+        self::assertSame('closed', $manifest['hooks'][0]['on_failure']);
     }
 
     /**
